@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>میرزا وب</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- کتابخانه QR Code با فال‌بک امن در صورت آفلاین بودن -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #060913;
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+    }
+
+    .glass-card {
+      background: rgba(13, 19, 35, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .surface-item {
+      background: rgba(20, 28, 49, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .surface-item:hover {
+      background: rgba(20, 28, 49, 0.96);
+      border-color: rgba(6, 182, 212, 0.3);
+    }
+
+    /* اسکرول‌بار سفارشی تیره */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060913;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* سوئیچ تاگل RTL */
+    .toggle-checkbox:checked + .toggle-track {
+      background-color: #10b981;
+    }
+    .toggle-checkbox:checked + .toggle-track .toggle-knob {
+      transform: translateX(-1.25rem);
+    }
+
+    /* انیمیشن توست */
+    @keyframes toastSlide {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .toast-anim {
+      animation: toastSlide 0.22s ease forwards;
+    }
+
+    /* کادر سفید برای اسکن سریع QR Code */
+    #qr-render-target img,
+    #qr-render-target canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- =========================================================
+       نوتیفیکیشن شناور (Toast)
+  ========================================================== -->
+  <div id="toast-wrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div id="toast-card" class="toast-anim flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/95 border border-emerald-500/35 text-slate-100 shadow-2xl text-sm font-medium backdrop-blur-md">
+      <span id="toast-icon" class="shrink-0"></span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       حالت ۱: صفحه قفل / لینک نامعتبر (صفحه پیش‌فرض روت سایت)
+       بدون هیچ اشاره‌ای به وجود پنل مدیریت
+  ========================================================== -->
+  <main id="locked-view" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md glass-card rounded-3xl p-8 text-center shadow-2xl shadow-black/60 space-y-6">
+      <div class="flex justify-center">
+        <!-- تریگر مخفی: ۵ کلیک سریع روی لوگو برای باز کردن پنجره رمز -->
+        <button
+          id="secret-logo-btn"
+          type="button"
+          aria-label="میرزا وب"
+          class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/15 via-indigo-500/15 to-emerald-500/15 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10 cursor-default focus:outline-none select-none"
+        >
+          <svg class="w-8 h-8 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
+            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none" />
+            <path d="M12 13.2v3.3M8.5 9.6l1.8 1M15.5 9.6l-1.8 1" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div id="locked-brand-name" class="text-sm font-bold tracking-wide text-cyan-400">میرزا وب</div>
+        <h1 class="text-xl font-extrabold text-white">لینک سرویس معتبر نیست یا منقضی شده است.</h1>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          لطفاً لینک کامل ارسال‌شده از طرف پشتیبانی را باز کنید.
+        </p>
+      </div>
+
+      <!-- دکمه پشتیبانی تلگرام (فقط در صورت تنظیم شدن در پنل نمایش داده می‌شود) -->
+      <div id="locked-support-wrap" class="hidden pt-1">
+        <a
+          id="locked-support-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-sm font-semibold transition-all"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span>پشتیبانی تلگرام</span>
+        </a>
+      </div>
+
+      <div id="locked-footer-brand" class="pt-4 border-t border-white/5 text-xs text-slate-500">
+        © میرزا وب
+      </div>
+    </div>
+  </main>
+
+  <!-- مودال مخفی ورود رمز مدیریت -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-2xl p-6 space-y-4 shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">ورود به پنل مدیریت</h2>
+        <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="submitAdminPassword(event)" class="space-y-3.5">
+        <input
+          id="admin-password-input"
+          type="password"
+          dir="ltr"
+          autocomplete="off"
+          placeholder="رمز عبور مدیریت..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 text-left"
+        />
+        <p id="admin-auth-error" class="hidden text-xs text-rose-400">رمز عبور اشتباه است.</p>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-gradient-to-l from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-bold text-sm transition-all cursor-pointer"
+        >
+          ورود به پنل
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       نوار شناور پیش‌نمایش (فقط وقتی مدیر در حال پیش‌نمایش است)
+  ========================================================== -->
+  <div id="preview-bar" class="hidden sticky top-0 z-40 bg-indigo-950/90 border-b border-indigo-500/35 backdrop-blur-md">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-200 font-medium">
+        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+        <span>حالت پیش‌نمایش صفحه مشتری</span>
+      </div>
+      <button
+        type="button"
+        onclick="exitPreviewToAdmin()"
+        class="px-3 py-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-100 text-xs font-semibold border border-indigo-400/30 transition-colors cursor-pointer shrink-0"
+      >
+        بازگشت به پنل مدیریت
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       حالت ۲: نمای مشتری (Customer View)
+       کاملاً تمیز، دارک، مدرن و بدون هیچ اثری از فروشنده اصلی
+  ========================================================== -->
+  <main id="customer-view" class="hidden max-w-xl mx-auto px-4 py-7 sm:py-11">
+    <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl shadow-black/55 space-y-5">
+
+      <!-- هدر مشتری -->
+      <header class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
+              <circle cx="12" cy="11" r="2.1" fill="currentColor" stroke="none" />
+              <path d="M12 13.1v3.4M8.6 9.6l1.7 1M15.4 9.6l-1.7 1" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="customer-brand-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">میرزا وب</h1>
+            <p id="customer-service-title" class="hidden text-xs text-slate-400 truncate mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-semibold text-emerald-300">سرویس فعال</span>
+        </div>
+      </header>
+
+      <!-- پیل اختیاری جزئیات سرویس (مثلاً حجم و مدت) -->
+      <div id="customer-note-wrap" class="hidden">
+        <div id="customer-note-pill" class="px-3.5 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs text-indigo-200 font-medium text-center"></div>
+      </div>
+
+      <!-- کارت اکشن اصلی: کپی همه کانفیگ‌ها -->
+      <button
+        id="copy-all-btn"
+        type="button"
+        onclick="copyAllCustomerConfigs()"
+        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+      >
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span id="copy-all-text">کپی همه کانفیگ‌ها</span>
+      </button>
+
+      <!-- فیلتر پروتکل‌ها (فقط زمانی که بیش از ۶ کانفیگ وجود دارد) -->
+      <div id="customer-filter-bar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-1">
+        <!-- با جاوااسکریپت پر می‌شود -->
+      </div>
+
+      <!-- لیست سرورها -->
+      <div id="customer-list" class="space-y-2">
+        <!-- با جاوااسکریپت پر می‌شود -->
+      </div>
+
+      <!-- آکاردئون راهنمای سریع اتصال (بسته در حالت پیش‌فرض) -->
+      <div class="rounded-2xl bg-[#060913]/65 border border-white/5 overflow-hidden">
+        <button
+          type="button"
+          onclick="toggleQuickGuide()"
+          class="w-full px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span>راهنمای سریع اتصال</span>
+          </span>
+          <svg id="guide-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div id="quick-guide-body" class="hidden px-4 pb-4 pt-1 border-t border-white/5 text-xs text-slate-400 space-y-2 leading-relaxed">
+          <p><strong class="text-slate-200">۱. کپی کردن:</strong> دکمه «کپی همه کانفیگ‌ها» در بالای صفحه را بزنید.</p>
+          <p><strong class="text-slate-200">۲. وارد کردن در اپلیکیشن:</strong> برنامه <span class="text-cyan-300">v2rayNG</span>، <span class="text-cyan-300">Hiddify</span>، <span class="text-cyan-300">Streisand</span> یا <span class="text-cyan-300">V2Box</span> را باز کرده و گزینه «افزودن از کلیپ‌بورد (Import from Clipboard)» را بزنید.</p>
+          <p><strong class="text-slate-200">۳. اتصال:</strong> یک سرور را انتخاب کرده و دکمه اتصال را بزنید (برای بهترین سرعت، تست پینگ بگیرید).</p>
+        </div>
+      </div>
+
+      <!-- فوتر مشتری + دکمه پشتیبانی اختیاری -->
+      <footer class="pt-4 border-t border-white/5 flex flex-col items-center gap-3">
+        <a
+          id="customer-support-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/25 text-xs font-semibold transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span>پشتیبانی تلگرام</span>
+        </a>
+        <div id="customer-footer-brand" class="text-xs text-slate-500">© میرزا وب</div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- مودال نمایش QR Code برای مشتری -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
+    <div class="w-full max-w-xs glass-card rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between gap-2">
+        <span id="qr-modal-title" dir="ltr" class="text-xs font-bold text-slate-200 truncate text-left">Server</span>
+        <button type="button" onclick="closeQrModal()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl inline-block">
+        <div id="qr-render-target" class="w-[200px] h-[200px] flex items-center justify-center text-slate-800 text-xs"></div>
+      </div>
+      <p class="text-[11px] text-slate-400">کد را با اپلیکیشن فیلترشکن اسکن کنید</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       حالت ۳: پنل مدیریت مخفی (Admin Panel)
+  ========================================================== -->
+  <main id="admin-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+
+    <!-- هدر پنل مدیریت -->
+    <header class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
+            <circle cx="12" cy="11" r="2.1" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="admin-header-title" class="text-base sm:text-lg font-extrabold text-white">پنل مدیریت میرزا وب</h1>
+          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+            <span class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>رمز فعال</span>
+            </span>
+            <span class="text-slate-600 text-[10px]">•</span>
+            <button type="button" onclick="copyAdminBookmarkUrl()" class="text-[11px] text-cyan-300 hover:text-cyan-200 underline underline-offset-4 cursor-pointer">
+              کپی لینک ورود سریع (?panel=...)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="lockAdminPanel()"
+        class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>خروج / قفل پنل</span>
+      </button>
+    </header>
+
+    <!-- تب‌های سه‌گانه پنل مدیریت -->
+    <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+      <button
+        id="tab-btn-generator"
+        type="button"
+        onclick="switchAdminTab('generator')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+      >
+        ساخت سرویس مشتری
+      </button>
+      <button
+        id="tab-btn-history"
+        type="button"
+        onclick="switchAdminTab('history')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white border border-transparent"
+      >
+        تاریخچه لینک‌ها <span id="history-count-badge" class="mr-1 px-1.5 py-0.5 rounded-md bg-white/10 text-[10px]">۰</span>
+      </button>
+      <button
+        id="tab-btn-settings"
+        type="button"
+        onclick="switchAdminTab('settings')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white border border-transparent"
+      >
+        تنظیمات و تغییر رمز
+      </button>
+    </nav>
+
+    <!-- ==================== تب ۱: ساخت سرویس مشتری ==================== -->
+    <section id="tab-panel-generator" class="space-y-5">
+
+      <!-- باکس دریافت خودکار از لینک سابسکریپشن -->
+      <div class="glass-card rounded-2xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">دریافت خودکار از لینک سابسکریپشن</h2>
+            <p class="text-xs text-slate-400 mt-0.5">لینک ساب فروشنده اصلی را وارد کنید تا کانفیگ‌ها خودکار دریافت و پاکسازی شوند</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="sub-url-input"
+            type="url"
+            dir="ltr"
+            placeholder="https://provider.com/sub/..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 text-left"
+          />
+          <button
+            id="fetch-sub-btn"
+            type="button"
+            onclick="fetchSubscriptionUrl()"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-cyan-500 to-indigo-500 hover:brightness-110 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          >
+            <svg id="fetch-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="fetch-btn-label">دریافت خودکار از لینک ساب</span>
+          </button>
+        </div>
+
+        <!-- وضعیت دریافت ساب -->
+        <div id="sub-status-box" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- باکس ورود دستی / Base64 و تنظیمات پاکسازی -->
+      <div class="glass-card rounded-2xl p-5 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <label for="raw-input" class="text-sm font-bold text-white">متن کانفیگ‌ها یا کد Base64</label>
+            <p class="text-xs text-slate-400 mt-0.5">می‌توانید کانفیگ‌ها (۱۰ تا ۳۰+ مورد) یا متن Base64 را مستقیماً اینجا پیست کنید</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadSampleConfigs()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium border border-white/10 transition-colors cursor-pointer">
+              نمونه تستی
+            </button>
+            <button type="button" onclick="clearGenerator()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium border border-rose-500/20 transition-colors cursor-pointer">
+              پاک کردن
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="raw-input"
+          rows="7"
+          dir="ltr"
+          spellcheck="false"
+          placeholder="vless://...&#10;vmess://...&#10;trojan://...&#10;یا متن Base64 سابسکریپشن..."
+          class="w-full p-3.5 rounded-xl bg-[#060913] border border-white/10 text-xs font-mono text-slate-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500/60 transition-colors resize-y leading-relaxed"
+        ></textarea>
+
+        <!-- تنظیمات اختیاری صفحه مشتری و فیلتر نودهای تبلیغاتی -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-[#060913]/75 border border-white/5 space-y-1.5">
+            <label for="gen-service-title" class="block text-xs font-medium text-slate-300">عنوان سرویس مشتری (اختیاری)</label>
+            <input
+              id="gen-service-title"
+              type="text"
+              placeholder="مثلاً: سرویس VIP علی"
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
+            />
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#060913]/75 border border-white/5 space-y-1.5">
+            <label for="gen-service-note" class="block text-xs font-medium text-slate-300">توضیح کوتاه / حجم و مدت (اختیاری)</label>
+            <input
+              id="gen-service-note"
+              type="text"
+              placeholder="مثلاً: ۳۰ گیگ • ۱ ماهه"
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60"
+            />
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#060913]/75 border border-white/5 space-y-1.5">
+            <label for="gen-prefix-input" class="block text-xs font-medium text-slate-300">پیش‌وند نام سرورها</label>
+            <input
+              id="gen-prefix-input"
+              type="text"
+              dir="ltr"
+              value="MirzaWeb"
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500/60 text-left"
+            />
+          </div>
+        </div>
+
+        <!-- تاگل فیلتر خودکار نودهای تبلیغاتی و حجم/انقضا -->
+        <div class="p-3.5 rounded-xl bg-[#060913]/75 border border-white/5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 flex-wrap">
+                <span>حذف خودکار نودهای تبلیغاتی / حجم و انقضا</span>
+                <span id="junk-count-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold"></span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">نودهای شامل آیدی تلگرام، کانال، حجم، انقضا یا 127.0.0.1 خودکار حذف می‌شوند</div>
+            </div>
+          </div>
+
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggle-filter-junk" type="checkbox" checked class="sr-only toggle-checkbox" />
+            <div class="toggle-track w-11 h-6 bg-slate-700 rounded-full transition-colors duration-200 flex items-center px-1">
+              <div class="toggle-knob w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></div>
+            </div>
+          </label>
+        </div>
+
+        <!-- لیست تعاملی کانفیگ‌های پاکسازی‌شده -->
+        <div class="rounded-xl bg-[#060913]/60 border border-white/5 overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between flex-wrap gap-2 border-b border-white/5">
+            <div class="flex items-center gap-2.5">
+              <span id="parsed-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              <span id="parsed-status-text" class="text-xs sm:text-sm font-semibold text-slate-300">هنوز کانفیگ معتبری وارد نشده است</span>
+            </div>
+            <button type="button" onclick="toggleParsedList()" class="text-xs text-cyan-400 hover:text-cyan-300 cursor-pointer">
+              <span id="toggle-list-label">بستن لیست</span>
+            </button>
+          </div>
+          <div id="parsed-list-container" class="p-3 max-h-64 overflow-y-auto space-y-1.5">
+            <!-- لیست سرورها با چک‌باکس -->
+          </div>
+        </div>
+
+        <!-- دکمه‌های خروجی و تولید لینک -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <button
+            type="button"
+            onclick="generateAndCopyCustomerLink()"
+            class="py-3 px-4 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>ساخت و کپی لینک فشرده مشتری</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="downloadStandaloneCustomerHtml()"
+            class="py-3 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>دانلود صفحه مشتری (HTML مستقل)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="copyCleanedConfigsText()"
+            class="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>کپی متن کانفیگ‌های پاکسازی‌شده</span>
+          </button>
+        </div>
+
+        <!-- باکس نمایش لینک ساخته‌شده -->
+        <div id="generated-link-box" class="hidden rounded-xl bg-emerald-500/5 border border-emerald-500/25 p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-emerald-300">لینک آماده ارسال به مشتری:</span>
+            <span id="generated-link-meta" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="generated-link-input"
+              type="text"
+              readonly
+              dir="ltr"
+              onclick="this.select()"
+              class="flex-1 px-3 py-2 rounded-lg bg-[#060913] border border-white/10 text-xs font-mono text-slate-200 focus:outline-none text-left"
+            />
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="copyGeneratedLinkAgain()" class="px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-semibold cursor-pointer">
+                کپی لینک
+              </button>
+              <button type="button" onclick="openCustomerPreview()" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/35 text-xs font-semibold cursor-pointer">
+                پیش‌نمایش صفحه مشتری
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== تب ۲: تاریخچه لینک‌ها ==================== -->
+    <section id="tab-panel-history" class="hidden glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">تاریخچه لینک‌های ساخته‌شده</h2>
+          <p class="text-xs text-slate-400 mt-0.5">ذخیره‌شده به‌صورت محلی روی مرورگر شما</p>
+        </div>
+        <button
+          id="clear-history-btn"
+          type="button"
+          onclick="clearAllHistory()"
+          class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 text-xs font-semibold transition-colors cursor-pointer"
+        >
+          پاک کردن کل تاریخچه
+        </button>
+      </div>
+
+      <div id="history-list" class="space-y-2.5">
+        <!-- با جاوااسکریپت پر می‌شود -->
+      </div>
+    </section>
+
+    <!-- ==================== تب ۳: تنظیمات و تغییر رمز ==================== -->
+    <section id="tab-panel-settings" class="hidden space-y-5">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- کارت تغییر رمز عبور -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <h2 class="text-sm sm:text-base font-bold text-white">تغییر رمز ورود به پنل</h2>
+          </div>
+
+          <form onsubmit="handleChangePassword(event)" class="space-y-3">
+            <!-- رمز فعلی -->
+            <div class="space-y-1">
+              <label for="pwd-current" class="block text-xs font-medium text-slate-300">رمز فعلی</label>
+              <div class="relative">
+                <input id="pwd-current" type="password" dir="ltr" required class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/60 text-left" />
+                <button type="button" onclick="toggleInputVisibility('pwd-current')" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- رمز جدید -->
+            <div class="space-y-1">
+              <label for="pwd-new" class="block text-xs font-medium text-slate-300">رمز جدید</label>
+              <div class="relative">
+                <input id="pwd-new" type="password" dir="ltr" required minlength="4" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/60 text-left" />
+                <button type="button" onclick="toggleInputVisibility('pwd-new')" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- تکرار رمز جدید -->
+            <div class="space-y-1">
+              <label for="pwd-confirm" class="block text-xs font-medium text-slate-300">تکرار رمز جدید</label>
+              <div class="relative">
+                <input id="pwd-confirm" type="password" dir="ltr" required minlength="4" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-500/60 text-left" />
+                <button type="button" onclick="toggleInputVisibility('pwd-confirm')" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+              ذخیره رمز جدید
+            </button>
+          </form>
+        </div>
+
+        <!-- کارت تنظیمات برند و پروکسی -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            <h2 class="text-sm sm:text-base font-bold text-white">تنظیمات برند و دریافت سابسکریپشن</h2>
+          </div>
+
+          <form onsubmit="handleSaveBrandSettings(event)" class="space-y-3">
+            <div class="space-y-1">
+              <label for="set-brand-name" class="block text-xs font-medium text-slate-300">نام فروشگاه</label>
+              <input id="set-brand-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white focus:outline-none focus:border-indigo-500/60" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="set-prefix" class="block text-xs font-medium text-slate-300">پیش‌وند پیش‌فرض نام کانفیگ‌ها</label>
+              <input id="set-prefix" type="text" dir="ltr" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white focus:outline-none focus:border-indigo-500/60 text-left" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="set-telegram" class="block text-xs font-medium text-slate-300">آیدی تلگرام پشتیبانی (اختیاری - خالی بگذارید تا مخفی شود)</label>
+              <input id="set-telegram" type="text" dir="ltr" placeholder="@MirzaWebSupport" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 text-left" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="set-proxy" class="block text-xs font-medium text-slate-300">آدرس پروکسی اختصاصی CORS برای ساب (اختیاری)</label>
+              <input id="set-proxy" type="url" dir="ltr" placeholder="https://my-worker.workers.dev/?url=" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060913] border border-white/10 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 text-left" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/35 text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+              ذخیره تنظیمات
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- کارت خروجی دائمی برای GitHub Pages -->
+      <div class="glass-card rounded-2xl p-5 border border-emerald-500/25 bg-emerald-500/[0.03] space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-sm sm:text-base font-bold text-white">ذخیره دائمی روی GitHub Pages (برای همه دستگاه‌ها)</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              تغییر رمز و تنظیمات بالا همین الان روی این مرورگر فعال می‌شوند. برای اینکه رمز جدید و تنظیمات برند روی <strong class="text-emerald-300">همه دستگاه‌ها و روی گیت‌هاب</strong> دائمی شود، فایل جدید <code>index.html</code> را دانلود کرده و جایگزین فایل قبلی در مخزن گیت‌هاب خود کنید.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="exportPermanentIndexHtml()"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>دانلود فایل index.html جدید برای آپلود در گیت‌هاب</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       ثبت سورس خام HTML قبل از هرگونه تغییر DOM (برای خروجی تمیز GitHub Pages)
+    ========================================================================= */
+    const PRISTINE_SOURCE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* =========================================================================
+       تنظیمات پیش‌فرض (هنگام خروجی گرفتن index.html جدید فقط همین بلوک جایگزین می‌شود)
+    ========================================================================= */
+    /*__MIRZA_CONFIG_START__*/
+    const DEFAULT_SETTINGS = {
+      "password": "mirza123",
+      "brandName": "میرزا وب",
+      "prefix": "MirzaWeb",
+      "telegram": "",
+      "customProxy": ""
+    };
+    /*__MIRZA_CONFIG_END__*/
+
+    const STORAGE_KEYS = {
+      SETTINGS: 'mirzaweb_settings_v2',
+      HISTORY: 'mirzaweb_history_v2',
+    };
+
+    /* =========================================================================
+       وضعیت برنامه (State)
+    ========================================================================= */
+    const state = {
+      settings: { ...DEFAULT_SETTINGS },
+      parsedItems: [],       // [{ id, name, protocol, uri, isJunk, included }]
+      customerPayload: null, // { b, t, n, s, c: [[name, proto, uri]] }
+      activeFilter: 'ALL',
+      logoTapCount: 0,
+      logoTapTimer: null,
+      isPreviewFromAdmin: false,
+      clearHistoryArmed: false,
+    };
+
+    /* =========================================================================
+       ابزارهای پایه: اعداد فارسی، Base64 UTF-8، فشرده‌سازی، کپی، توست
+    ========================================================================= */
+    function toFaDigits(num) {
+      const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(num).replace(/\d/g, (d) => fa[Number(d)]);
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64) {
+      let clean = b64.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (clean.length % 4 !== 0) clean += '=';
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function encodeBase64UTF8(str) {
+      return bytesToBase64(new TextEncoder().encode(str));
+    }
+
+    function decodeBase64UTF8(b64) {
+      return new TextDecoder().decode(base64ToBytes(b64));
+    }
+
+    function toBase64Url(bytes) {
+      return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function compressPayload(jsonStr) {
+      const rawBytes = new TextEncoder().encode(jsonStr);
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('deflate-raw');
+          const writer = cs.writable.getWriter();
+          writer.write(rawBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return { prefix: '#z=', data: toBase64Url(new Uint8Array(buf)), compressed: true };
+        } catch (e) {}
+      }
+      return { prefix: '#d=', data: toBase64Url(rawBytes), compressed: false };
+    }
+
+    async function decompressPayload(hash) {
+      if (hash.startsWith('#z=')) {
+        const bytes = base64ToBytes(hash.slice(3));
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const buf = await new Response(ds.readable).arrayBuffer();
+        return new TextDecoder().decode(buf);
+      }
+      if (hash.startsWith('#d=') || hash.startsWith('#u=')) {
+        return decodeBase64UTF8(hash.slice(3));
+      }
+      return null;
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.setAttribute('readonly', '');
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const wrap = document.getElementById('toast-wrap');
+      const card = document.getElementById('toast-card');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+
+      text.textContent = message;
+      if (isError) {
+        card.className = 'toast-anim flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/95 border border-rose-500/40 text-rose-100 shadow-2xl text-sm font-medium backdrop-blur-md';
+        icon.innerHTML = '<svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+      } else {
+        card.className = 'toast-anim flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/95 border border-emerald-500/40 text-slate-100 shadow-2xl text-sm font-medium backdrop-blur-md';
+        icon.innerHTML = '<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+      }
+
+      wrap.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => wrap.classList.add('hidden'), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTelegramHref(handle) {
+      const clean = (handle || '').trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
+      return clean ? `https://t.me/${encodeURIComponent(clean)}` : '';
+    }
+
+    /* =========================================================================
+       بارگذاری و ذخیره تنظیمات
+    ========================================================================= */
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
+        if (saved && typeof saved === 'object') {
+          state.settings = { ...DEFAULT_SETTINGS, ...saved };
+        }
+      } catch (e) {
+        state.settings = { ...DEFAULT_SETTINGS };
+      }
+      applyBrandUI();
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+      applyBrandUI();
+    }
+
+    function applyBrandUI() {
+      const brand = state.settings.brandName || 'میرزا وب';
+      const tgHref = formatTelegramHref(state.settings.telegram);
+
+      document.getElementById('locked-brand-name').textContent = brand;
+      document.getElementById('locked-footer-brand').textContent = `© ${brand}`;
+      document.getElementById('admin-header-title').textContent = `پنل مدیریت ${brand}`;
+      document.getElementById('gen-prefix-input').value = state.settings.prefix || 'MirzaWeb';
+
+      if (tgHref) {
+        document.getElementById('locked-support-link').href = tgHref;
+        document.getElementById('locked-support-wrap').classList.remove('hidden');
+      } else {
+        document.getElementById('locked-support-wrap').classList.add('hidden');
+      }
+
+      // پر کردن فیلدهای تب تنظیمات
+      document.getElementById('set-brand-name').value = brand;
+      document.getElementById('set-prefix').value = state.settings.prefix || 'MirzaWeb';
+      document.getElementById('set-telegram').value = state.settings.telegram || '';
+      document.getElementById('set-proxy').value = state.settings.customProxy || '';
+    }
+
+    /* =========================================================================
+       دریافت خودکار از لینک سابسکریپشن (Direct + Fallback Public CORS Proxies)
+    ========================================================================= */
+    async function fetchSubscriptionUrl() {
+      const urlInput = document.getElementById('sub-url-input');
+      const statusBox = document.getElementById('sub-status-box');
+      const btn = document.getElementById('fetch-sub-btn');
+      const btnLabel = document.getElementById('fetch-btn-label');
+      const subUrl = urlInput.value.trim();
+
+      if (!subUrl || !/^https?:\/\//i.test(subUrl)) {
+        showToast('لطفاً یک لینک سابسکریپشن معتبر (با http/https) وارد کنید', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      btnLabel.textContent = 'در حال دریافت...';
+      statusBox.className = 'rounded-xl p-3 text-xs bg-cyan-500/10 border border-cyan-500/25 text-cyan-200 flex items-center gap-2';
+      statusBox.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin shrink-0"></span><span>در حال اتصال به سرور سابسکریپشن...</span>';
+      statusBox.classList.remove('hidden');
+
+      const attempts = [];
+      const customProxy = (state.settings.customProxy || '').trim();
+      if (customProxy) {
+        attempts.push(customProxy + encodeURIComponent(subUrl));
+      }
+      attempts.push(subUrl);
+      attempts.push('https://api.allorigins.win/raw?url=' + encodeURIComponent(subUrl));
+      attempts.push('https://corsproxy.io/?url=' + encodeURIComponent(subUrl));
+      attempts.push('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(subUrl));
+
+      let fetchedText = '';
+      for (const endpoint of attempts) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const text = (await res.text()).trim();
+          const normalized = normalizeSubscriptionText(text);
+          if (/(vless|vmess|trojan|ss|hy2|hysteria2|tuic|wg|wireguard):\/\//i.test(normalized)) {
+            fetchedText = text;
+            break;
+          }
+        } catch (e) {
+          // ادامه به پروکسی بعدی
+        }
+      }
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+      btnLabel.textContent = 'دریافت خودکار از لینک ساب';
+
+      if (fetchedText) {
+        document.getElementById('raw-input').value = fetchedText;
+        processAdminInput();
+        const activeCount = state.parsedItems.filter((i) => i.included).length;
+        statusBox.className = 'rounded-xl p-3 text-xs bg-emerald-500/10 border border-emerald-500/25 text-emerald-300';
+        statusBox.textContent = `دریافت موفق! ${toFaDigits(activeCount)} کانفیگ تمیز و آماده استخراج شد.`;
+        showToast('کانفیگ‌ها با موفقیت دریافت شدند');
+      } else {
+        statusBox.className = 'rounded-xl p-3.5 text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-2';
+        statusBox.innerHTML = `
+          <div>سرور منبع اجازه دریافت خودکار از مرورگر را نداد (محدودیت CORS یا فایروال).</div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a href="${escapeHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/30 font-semibold transition-colors">
+              باز کردن لینک ساب در تب جدید
+            </a>
+            <span class="text-slate-300">سپس متن داخل صفحه را کپی کرده و در کادر پایین پیست کنید (خودکار دیکد می‌شود).</span>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       موتور پاکسازی نام فروشنده اصلی، تشخیص پرچم و فیلتر نودهای تبلیغاتی
+    ========================================================================= */
+    const COUNTRY_MAP = [
+      { flag: '🇩🇪', keys: ['germany', 'deutschland', 'frankfurt', 'nuremberg', 'falkenstein', 'آلمان', 'المان', 'de'] },
+      { flag: '🇳🇱', keys: ['netherlands', 'holland', 'amsterdam', 'هلند', 'nl'] },
+      { flag: '🇺🇸', keys: ['united states', 'usa', 'america', 'new york', 'dallas', 'miami', 'آمریکا', 'امریکا', 'us'] },
+      { flag: '🇹🇷', keys: ['turkey', 'istanbul', 'ترکیه', 'tr'] },
+      { flag: '🇫🇮', keys: ['finland', 'helsinki', 'فنلاند', 'fi'] },
+      { flag: '🇫🇷', keys: ['france', 'paris', 'فرانسه', 'fr'] },
+      { flag: '🇬🇧', keys: ['united kingdom', 'england', 'london', 'انگلیس', 'بریتانیا', 'uk', 'gb'] },
+      { flag: '🇸🇪', keys: ['sweden', 'stockholm', 'سوئد', 'se'] },
+      { flag: '🇨🇦', keys: ['canada', 'toronto', 'کانادا', 'ca'] },
+      { flag: '🇸🇬', keys: ['singapore', 'سنگاپور', 'sg'] },
+      { flag: '🇯🇵', keys: ['japan', 'tokyo', 'ژاپن', 'jp'] },
+      { flag: '🇦🇪', keys: ['uae', 'dubai', 'امارات', 'دبی', 'ae'] },
+      { flag: '🇨🇭', keys: ['switzerland', 'zurich', 'سوئیس', 'ch'] },
+      { flag: '🇦🇹', keys: ['austria', 'vienna', 'اتریش', 'at'] },
+      { flag: '🇮🇹', keys: ['italy', 'milan', 'ایتالیا', 'it'] },
+      { flag: '🇵🇱', keys: ['poland', 'warsaw', 'لهستان', 'pl'] },
+      { flag: '🇷🇺', keys: ['russia', 'moscow', 'روسیه', 'ru'] },
+      { flag: '🇮🇷', keys: ['iran', 'tehran', 'ایران', 'ir'] },
+    ];
+
+    function detectFlag(remark) {
+      if (!remark) return '';
+      const emojiMatch = remark.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+      if (emojiMatch) return emojiMatch[0];
+
+      const lower = remark.toLowerCase();
+      for (const entry of COUNTRY_MAP) {
+        for (const k of entry.keys) {
+          if (k.length === 2) {
+            const re = new RegExp(`(^|[^a-z])${k}([^a-z]|$)`, 'i');
+            if (re.test(lower)) return entry.flag;
+          } else if (lower.includes(k)) {
+            return entry.flag;
+          }
+        }
+      }
+      return '';
+    }
+
+    function isJunkOrInfoNode(uri, remark) {
+      const lowerUri = uri.toLowerCase();
+      if (lowerUri.includes('@127.0.0.1') || lowerUri.includes('@0.0.0.0') || lowerUri.includes('@localhost')) {
+        return true;
+      }
+      const lowerRemark = (remark || '').toLowerCase();
+      const junkPatterns = [
+        '@', 't.me', 'telegram', 'channel', 'expire', 'traffic', 'remaining',
+        'حجم', 'انقضا', 'باقی', 'پشتیبانی', 'کانال', 'خرید', 'تمدید', 'مصرف',
+        '⚠️', '📅', '⏳', '📢', '🔔'
+      ];
+      return junkPatterns.some((p) => lowerRemark.includes(p));
+    }
+
+    function normalizeSubscriptionText(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return '';
+      if (/^(vless|vmess|trojan|ss|hy2|hysteria2|tuic|wg|wireguard):\/\//im.test(trimmed)) {
+        return trimmed;
+      }
+      try {
+        const decoded = decodeBase64UTF8(trimmed);
+        if (/(vless|vmess|trojan|ss|hy2|hysteria2|tuic|wg|wireguard):\/\//i.test(decoded)) {
+          return decoded;
+        }
+      } catch (e) {}
+      return trimmed;
+    }
+
+    function getProtocolLabel(scheme) {
+      switch (scheme) {
+        case 'vless': return 'VLESS';
+        case 'vmess': return 'VMess';
+        case 'trojan': return 'Trojan';
+        case 'ss': return 'SS';
+        case 'hy2':
+        case 'hysteria2': return 'HY2';
+        case 'tuic': return 'TUIC';
+        case 'wg':
+        case 'wireguard': return 'WG';
+        default: return scheme.toUpperCase();
+      }
+    }
+
+    function getProtocolBadgeClass(proto) {
+      const p = proto.toUpperCase();
+      if (p === 'VLESS') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (p === 'VMESS') return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+      if (p === 'TROJAN') return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      if (p === 'SS') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      if (p === 'HY2') return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
+      if (p === 'TUIC') return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      return 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+    }
+
+    function processAdminInput() {
+      const raw = document.getElementById('raw-input').value;
+      const prefix = (document.getElementById('gen-prefix-input').value || state.settings.prefix || 'MirzaWeb').trim();
+      const filterJunk = document.getElementById('toggle-filter-junk').checked;
+
+      const normalized = normalizeSubscriptionText(raw);
+      const lines = normalized.split(/\r?\n/);
+      const supported = ['vless', 'vmess', 'trojan', 'ss', 'hy2', 'hysteria2', 'tuic', 'wg', 'wireguard'];
+
+      const items = [];
+      let validCounter = 0;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const m = trimmed.match(/^([a-zA-Z0-9+.-]+):\/\//);
+        if (!m) continue;
+
+        const scheme = m[1].toLowerCase();
+        if (!supported.includes(scheme)) continue;
+
+        const protocol = getProtocolLabel(scheme);
+        let originalRemark = '';
+        let vmessObj = null;
+
+        if (scheme === 'vmess') {
+          try {
+            vmessObj = JSON.parse(decodeBase64UTF8(trimmed.slice('vmess://'.length)));
+            originalRemark = vmessObj.ps ? String(vmessObj.ps) : '';
+          } catch (e) {}
+        } else {
+          const hashIdx = trimmed.indexOf('#');
+          if (hashIdx !== -1) {
+            try {
+              originalRemark = decodeURIComponent(trimmed.slice(hashIdx + 1));
+            } catch (e) {
+              originalRemark = trimmed.slice(hashIdx + 1);
+            }
+          }
+        }
+
+        const isJunk = isJunkOrInfoNode(trimmed, originalRemark);
+        const included = filterJunk ? !isJunk : true;
+        if (included) validCounter += 1;
+
+        const flag = detectFlag(originalRemark);
+        const numStr = String(validCounter || items.length + 1).padStart(2, '0');
+        const cleanName = `${prefix} | ${flag ? flag + ' ' : ''}Server ${numStr}`;
+
+        let finalUri = trimmed;
+        if (scheme === 'vmess' && vmessObj) {
+          vmessObj.ps = cleanName;
+          finalUri = 'vmess://' + encodeBase64UTF8(JSON.stringify(vmessObj));
+        } else {
+          const hashIdx = trimmed.indexOf('#');
+          const baseUri = hashIdx !== -1 ? trimmed.slice(0, hashIdx) : trimmed;
+          finalUri = baseUri + '#' + encodeURIComponent(cleanName);
+        }
+
+        items.push({
+          id: Math.random().toString(36).slice(2, 9),
+          name: cleanName,
+          protocol,
+          uri: finalUri,
+          isJunk,
+          included,
+        });
+      }
+
+      state.parsedItems = items;
+      renderParsedList();
+    }
+
+    function renderParsedList() {
+      const container = document.getElementById('parsed-list-container');
+      const dot = document.getElementById('parsed-status-dot');
+      const statusText = document.getElementById('parsed-status-text');
+      const junkBadge = document.getElementById('junk-count-badge');
+
+      const includedCount = state.parsedItems.filter((i) => i.included).length;
+      const junkCount = state.parsedItems.filter((i) => i.isJunk).length;
+
+      if (junkCount > 0) {
+        junkBadge.textContent = `${toFaDigits(junkCount)} نود تبلیغاتی شناسایی شد`;
+        junkBadge.classList.remove('hidden');
+      } else {
+        junkBadge.classList.add('hidden');
+      }
+
+      if (state.parsedItems.length === 0) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+        statusText.textContent = 'هنوز کانفیگ معتبری وارد نشده است';
+        container.innerHTML = '<div class="text-center py-5 text-xs text-slate-500">لینک ساب را دریافت کنید یا کانفیگ‌ها را پیست کنید.</div>';
+        return;
+      }
+
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      statusText.textContent = `${toFaDigits(includedCount)} سرور انتخاب‌شده برای ارسال (از ${toFaDigits(state.parsedItems.length)} مورد)`;
+
+      container.innerHTML = state.parsedItems.map((item, idx) => `
+        <label class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-xs cursor-pointer transition-colors ${item.included ? 'bg-slate-900/70 border-white/5' : 'bg-slate-950/40 border-white/[0.03] opacity-50'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" ${item.included ? 'checked' : ''} onchange="toggleServerItem('${item.id}')" class="w-4 h-4 rounded accent-emerald-500 shrink-0 cursor-pointer" />
+            <span class="text-slate-500 font-semibold w-5 text-center shrink-0">${toFaDigits(idx + 1)}</span>
+            <span dir="ltr" class="text-slate-200 truncate text-left">${escapeHtml(item.name)}</span>
+            ${item.isJunk ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] shrink-0">تبلیغاتی/اطلاع‌رسانی</span>' : ''}
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${getProtocolBadgeClass(item.protocol)}">${item.protocol}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleServerItem(id) {
+      const item = state.parsedItems.find((i) => i.id === id);
+      if (item) {
+        item.included = !item.included;
+        renderParsedList();
+      }
+    }
+
+    function toggleParsedList() {
+      const el = document.getElementById('parsed-list-container');
+      const label = document.getElementById('toggle-list-label');
+      el.classList.toggle('hidden');
+      label.textContent = el.classList.contains('hidden') ? 'نمایش لیست' : 'بستن لیست';
+    }
+
+    function getActiveCleanedConfigs() {
+      return state.parsedItems.filter((i) => i.included);
+    }
+
+    /* =========================================================================
+       تولید لینک فشرده، دانلود HTML مستقل و تاریخچه
+    ========================================================================= */
+    function buildCustomerPayloadObject() {
+      const active = getActiveCleanedConfigs();
+      return {
+        b: state.settings.brandName || 'میرزا وب',
+        t: document.getElementById('gen-service-title').value.trim(),
+        n: document.getElementById('gen-service-note').value.trim(),
+        s: state.settings.telegram || '',
+        c: active.map((x) => [x.name, x.protocol, x.uri]),
+      };
+    }
+
+    async function generateAndCopyCustomerLink() {
+      const active = getActiveCleanedConfigs();
+      if (active.length === 0) {
+        showToast('حداقل یک کانفیگ انتخاب کنید', true);
+        return;
+      }
+
+      const payload = buildCustomerPayloadObject();
+      const { prefix, data, compressed } = await compressPayload(JSON.stringify(payload));
+
+      const isLocal = window.location.protocol === 'file:' || window.location.origin === 'null';
+      const baseUrl = isLocal
+        ? 'https://USERNAME.github.io/REPO/'
+        : window.location.origin + window.location.pathname;
+      const finalUrl = baseUrl + prefix + data;
+
+      document.getElementById('generated-link-input').value = finalUrl;
+      document.getElementById('generated-link-meta').textContent =
+        `${toFaDigits(active.length)} سرور • ${toFaDigits(finalUrl.length)} کاراکتر (${compressed ? 'فشرده‌شده' : 'استاندارد'})`;
+      document.getElementById('generated-link-box').classList.remove('hidden');
+
+      saveToHistory({
+        id: Date.now().toString(36),
+        title: payload.t || `سرویس ${toFaDigits(active.length)} سروره`,
+        count: active.length,
+        date: new Date().toLocaleString('fa-IR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        url: finalUrl,
+        payload,
+      });
+
+      const ok = await copyText(finalUrl);
+      showToast(ok ? 'لینک فشرده مشتری ساخته و کپی شد' : 'لینک ساخته شد (دستی کپی کنید)');
+    }
+
+    async function copyGeneratedLinkAgain() {
+      const url = document.getElementById('generated-link-input').value;
+      if (url && (await copyText(url))) showToast('لینک مشتری کپی شد');
+    }
+
+    async function copyCleanedConfigsText() {
+      const active = getActiveCleanedConfigs();
+      if (active.length === 0) {
+        showToast('کانفیگ معتبری برای کپی وجود ندارد', true);
+        return;
+      }
+      const ok = await copyText(active.map((x) => x.uri).join('\n'));
+      showToast(ok ? `${toFaDigits(active.length)} کانفیگ پاکسازی‌شده کپی شد` : 'خطا در کپی کردن', !ok);
+    }
+
+    function openCustomerPreview(customPayload = null) {
+      const payload = customPayload || buildCustomerPayloadObject();
+      if (!payload.c || payload.c.length === 0) {
+        showToast('ابتدا حداقل یک کانفیگ وارد کنید', true);
+        return;
+      }
+      state.isPreviewFromAdmin = true;
+      renderCustomerPage(payload);
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('preview-bar').classList.remove('hidden');
+      document.getElementById('customer-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exitPreviewToAdmin() {
+      state.isPreviewFromAdmin = false;
+      document.getElementById('preview-bar').classList.add('hidden');
+      document.getElementById('customer-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+    }
+
+    /** دانلود فایل HTML کاملاً مستقل مشتری (بدون هیچ کد مدیریت و رمز) */
+    function downloadStandaloneCustomerHtml() {
+      const active = getActiveCleanedConfigs();
+      if (active.length === 0) {
+        showToast('حداقل یک کانفیگ انتخاب کنید', true);
+        return;
+      }
+
+      const payload = buildCustomerPayloadObject();
+      const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+      const brand = escapeHtml(payload.b || 'میرزا وب');
+
+      const standalone = `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${brand}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer><\/script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark}
+body{font-family:'Vazirmatn',system-ui,-apple-system,sans-serif;background:#060913;color:#f1f5f9;min-height:100vh;padding:28px 16px 40px;background-image:radial-gradient(circle at 12% 8%,rgba(6,182,212,.09) 0%,transparent 40%),radial-gradient(circle at 88% 15%,rgba(99,102,241,.09) 0%,transparent 42%)}
+.wrap{max-width:560px;margin:0 auto}
+.card{background:rgba(13,19,35,.9);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px;box-shadow:0 25px 50px -12px rgba(0,0,0,.6)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(99,102,241,.2));border:1px solid rgba(6,182,212,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:18px;font-weight:800;color:#fff}
+.brand p{font-size:12px;color:#94a3b8;margin-top:2px}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);font-size:12px;font-weight:600;color:#6ee7b7;flex-shrink:0}
+.dot{width:8px;height:8px;border-radius:50%;background:#34d399}
+.note{padding:8px 12px;border-radius:12px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);color:#c7d2fe;font-size:12px;text-align:center;margin-bottom:14px}
+.btn-all{width:100%;padding:14px 18px;border-radius:16px;border:none;background:linear-gradient(to left,#10b981,#14b8a6,#06b6d4);color:#020617;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 10px 25px -5px rgba(16,185,129,.22)}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:rgba(20,28,49,.72);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.info{display:flex;align-items:center;gap:8px;min-width:0}
+.name{font-size:13px;font-weight:500;color:#f1f5f9;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.b{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.12);color:#cbd5e1;background:rgba(255,255,255,.06);flex-shrink:0}
+.acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn{padding:7px 12px;border-radius:11px;background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.1);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn.ok{background:rgba(16,185,129,.22);color:#6ee7b7;border-color:rgba(16,185,129,.5)}
+.foot{margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-size:12px;color:#64748b}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);border:1px solid rgba(16,185,129,.4);color:#f1f5f9;padding:10px 16px;border-radius:14px;font-size:13px;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mbox{background:#0d1323;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:20px;text-align:center}
+.qrbox{background:#fff;padding:12px;border-radius:14px;display:inline-block;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="head">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/><circle cx="12" cy="11" r="2.1" fill="#22d3ee" stroke="none"/></svg></div>
+      <div><h1 id="b"></h1><p id="t"></p></div>
+    </div>
+    <div class="pill"><span class="dot"></span><span>سرویس فعال</span></div>
+  </div>
+  <div id="n" class="note" style="display:none"></div>
+  <button class="btn-all" id="allBtn" onclick="copyAll()"></button>
+  <div class="list" id="list"></div>
+  <div class="foot" id="foot"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="qm" onclick="if(event.target===this)this.style.display='none'"><div class="mbox"><div id="qt" dir="ltr" style="font-size:12px;font-weight:700"></div><div class="qrbox"><div id="qr"></div></div><div><button class="btn" onclick="document.getElementById('qm').style.display='none'">بستن</button></div></div></div>
+<script>
+const P=${safeJson};
+const fa=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const toFa=n=>String(n).replace(/\\d/g,d=>fa[Number(d)]);
+let tt=null;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2000)}
+async function cp(s){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(s);return true}catch(e){}}try{const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.top='-9999px';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');document.body.removeChild(a);return ok}catch(e){return false}}
+async function copyAll(){if(await cp(P.c.map(x=>x[2]).join('\\n'))){const b=document.getElementById('allBtn');const o=b.textContent;b.textContent='همه کانفیگ‌ها کپی شد ✓';toast(toFa(P.c.length)+' کانفیگ کپی شد');setTimeout(()=>b.textContent=o,1800)}}
+function openQr(title,uri){document.getElementById('qt').textContent=title;const q=document.getElementById('qr');q.innerHTML='';if(typeof QRCode!=='undefined'){new QRCode(q,{text:uri,width:190,height:190})}else{q.textContent='QR در حالت آفلاین در دسترس نیست'}document.getElementById('qm').style.display='flex'}
+document.getElementById('b').textContent=P.b||'میرزا وب';
+if(P.t)document.getElementById('t').textContent=P.t;
+if(P.n){const ne=document.getElementById('n');ne.textContent=P.n;ne.style.display='block'}
+document.getElementById('allBtn').textContent='کپی همه کانفیگ‌ها ('+toFa(P.c.length)+' سرور)';
+document.getElementById('foot').textContent='© '+(P.b||'میرزا وب');
+const list=document.getElementById('list');
+P.c.forEach((x)=>{const r=document.createElement('div');r.className='row';r.innerHTML='<div class="info"><span class="name"></span><span class="b">'+x[1]+'</span></div><div class="acts"><button class="btn qr">QR</button><button class="btn cp">کپی</button></div>';r.querySelector('.name').textContent=x[0];r.querySelector('.qr').onclick=()=>openQr(x[0],x[2]);const cb=r.querySelector('.cp');cb.onclick=async()=>{if(await cp(x[2])){cb.classList.add('ok');cb.textContent='کپی شد ✓';toast('کانفیگ کپی شد');setTimeout(()=>{cb.classList.remove('ok');cb.textContent='کپی'},1500)}};list.appendChild(r)});
+<\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mirzaweb-service.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('فایل مستقل مشتری دانلود شد');
+    }
+
+    /* =========================================================================
+       نمای مشتری: رندر لیست، فیلتر پروتکل، QR Code و کپی
+    ========================================================================= */
+    function renderCustomerPage(payload) {
+      state.customerPayload = payload;
+      state.activeFilter = 'ALL';
+
+      const brand = payload.b || state.settings.brandName || 'میرزا وب';
+      document.title = brand;
+      document.getElementById('customer-brand-title').textContent = brand;
+      document.getElementById('customer-footer-brand').textContent = `© ${brand}`;
+
+      const titleEl = document.getElementById('customer-service-title');
+      if (payload.t) {
+        titleEl.textContent = payload.t;
+        titleEl.classList.remove('hidden');
+      } else {
+        titleEl.classList.add('hidden');
+      }
+
+      const noteWrap = document.getElementById('customer-note-wrap');
+      if (payload.n) {
+        document.getElementById('customer-note-pill').textContent = payload.n;
+        noteWrap.classList.remove('hidden');
+      } else {
+        noteWrap.classList.add('hidden');
+      }
+
+      const tgHref = formatTelegramHref(payload.s || state.settings.telegram);
+      const supportEl = document.getElementById('customer-support-link');
+      if (tgHref) {
+        supportEl.href = tgHref;
+        supportEl.classList.remove('hidden');
+      } else {
+        supportEl.classList.add('hidden');
+      }
+
+      document.getElementById('copy-all-text').textContent = `کپی همه کانفیگ‌ها (${toFaDigits(payload.c.length)} سرور)`;
+
+      renderCustomerFilters();
+      renderCustomerServerList();
+    }
+
+    function renderCustomerFilters() {
+      const bar = document.getElementById('customer-filter-bar');
+      const configs = state.customerPayload.c;
+      if (configs.length <= 6) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const protos = ['ALL', ...new Set(configs.map((c) => c[1]))];
+      if (protos.length <= 2) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = protos.map((p) => {
+        const active = state.activeFilter === p;
+        return `
+          <button
+            type="button"
+            onclick="setCustomerFilter('${p}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer border ${active ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40' : 'bg-white/5 text-slate-400 border-white/5 hover:text-white'}"
+          >
+            ${p === 'ALL' ? 'همه' : p}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCustomerFilter(proto) {
+      state.activeFilter = proto;
+      renderCustomerFilters();
+      renderCustomerServerList();
+    }
+
+    function renderCustomerServerList() {
+      const listEl = document.getElementById('customer-list');
+      const configs = state.customerPayload.c;
+      const filtered = state.activeFilter === 'ALL'
+        ? configs.map((c, i) => ({ c, i }))
+        : configs.map((c, i) => ({ c, i })).filter((x) => x.c[1] === state.activeFilter);
+
+      listEl.innerHTML = filtered.map(({ c, i }) => `
+        <div class="surface-item rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-white/5 text-slate-400 text-xs font-semibold flex items-center justify-center shrink-0">
+              ${toFaDigits(i + 1)}
+            </span>
+            <div class="min-w-0 flex flex-wrap items-center gap-2">
+              <span dir="ltr" class="text-xs sm:text-sm font-medium text-slate-100 truncate max-w-[165px] sm:max-w-[240px] text-left">
+                ${escapeHtml(c[0])}
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${getProtocolBadgeClass(c[1])}">
+                ${escapeHtml(c[1])}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="openQrModal(${i})"
+              title="نمایش QR Code"
+              class="w-8 h-8 rounded-xl bg-white/5 hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-300 border border-white/10 hover:border-indigo-500/35 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6" />
+              </svg>
+            </button>
+            <button
+              id="cust-copy-${i}"
+              type="button"
+              onclick="copySingleCustomerConfig(${i})"
+              class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-300 border border-white/10 hover:border-emerald-500/40 text-xs font-semibold transition-all cursor-pointer"
+            >
+              کپی
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function copySingleCustomerConfig(idx) {
+      const item = state.customerPayload?.c?.[idx];
+      if (!item) return;
+      const ok = await copyText(item[2]);
+      if (ok) {
+        const btn = document.getElementById(`cust-copy-${idx}`);
+        if (btn) {
+          btn.textContent = 'کپی شد ✓';
+          btn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 text-xs font-semibold transition-all cursor-pointer';
+          setTimeout(() => {
+            btn.textContent = 'کپی';
+            btn.className = 'px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-300 border border-white/10 hover:border-emerald-500/40 text-xs font-semibold transition-all cursor-pointer';
+          }, 1500);
+        }
+        showToast('کانفیگ کپی شد');
+      } else {
+        showToast('خطا در کپی کردن', true);
+      }
+    }
+
+    async function copyAllCustomerConfigs() {
+      const configs = state.customerPayload?.c || [];
+      if (configs.length === 0) return;
+      const ok = await copyText(configs.map((c) => c[2]).join('\n'));
+      if (ok) {
+        const txt = document.getElementById('copy-all-text');
+        const orig = txt.textContent;
+        txt.textContent = 'همه کانفیگ‌ها کپی شد ✓';
+        setTimeout(() => (txt.textContent = orig), 1800);
+        showToast(`${toFaDigits(configs.length)} کانفیگ یکجا کپی شد`);
+      } else {
+        showToast('خطا در کپی کردن', true);
+      }
+    }
+
+    function openQrModal(idx) {
+      const item = state.customerPayload?.c?.[idx];
+      if (!item) return;
+      document.getElementById('qr-modal-title').textContent = item[0];
+      const target = document.getElementById('qr-render-target');
+      target.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(target, { text: item[2], width: 196, height: 196, correctLevel: QRCode.CorrectLevel.L });
+        } catch (e) {
+          target.textContent = 'طول کانفیگ برای QR بیش از حد مجاز است.';
+        }
+      } else {
+        target.textContent = 'نمایش QR در حالت آفلاین در دسترس نیست.';
+      }
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function toggleQuickGuide() {
+      document.getElementById('quick-guide-body').classList.toggle('hidden');
+      document.getElementById('guide-chevron').classList.toggle('rotate-180');
+    }
+
+    /* =========================================================================
+       تاریخچه لینک‌ها (LocalStorage)
+    ========================================================================= */
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(entry) {
+      const list = getHistory();
+      list.unshift(entry);
+      const trimmed = list.slice(0, 40);
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      document.getElementById('history-count-badge').textContent = toFaDigits(list.length);
+      const container = document.getElementById('history-list');
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="text-center py-10 text-xs text-slate-500">هنوز لینکی در تاریخچه ثبت نشده است.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((item) => `
+        <div class="surface-item rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-400 flex items-center gap-2">
+              <span>${toFaDigits(item.count)} سرور</span>
+              <span>•</span>
+              <span>${escapeHtml(item.date)}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyHistoryLink('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold cursor-pointer">کپی لینک</button>
+            <button type="button" onclick="previewHistoryItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer">پیش‌نمایش</button>
+            <button type="button" onclick="deleteHistoryItem('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs font-semibold cursor-pointer">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function copyHistoryLink(id) {
+      const item = getHistory().find((x) => x.id === id);
+      if (item && (await copyText(item.url))) showToast('لینک از تاریخچه کپی شد');
+    }
+
+    function previewHistoryItem(id) {
+      const item = getHistory().find((x) => x.id === id);
+      if (item && item.payload) openCustomerPreview(item.payload);
+    }
+
+    function deleteHistoryItem(id) {
+      const next = getHistory().filter((x) => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(next));
+      renderHistory();
+      showToast('آیتم از تاریخچه حذف شد');
+    }
+
+    function clearAllHistory() {
+      const btn = document.getElementById('clear-history-btn');
+      if (!state.clearHistoryArmed) {
+        state.clearHistoryArmed = true;
+        btn.textContent = 'مطمئنید؟ دوباره کلیک کنید';
+        setTimeout(() => {
+          state.clearHistoryArmed = false;
+          btn.textContent = 'پاک کردن کل تاریخچه';
+        }, 3000);
+        return;
+      }
+      state.clearHistoryArmed = false;
+      btn.textContent = 'پاک کردن کل تاریخچه';
+      localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      renderHistory();
+      showToast('کل تاریخچه پاک شد');
+    }
+
+    /* =========================================================================
+       تنظیمات، تغییر رمز و خروجی دائمی index.html برای GitHub Pages
+    ========================================================================= */
+    function toggleInputVisibility(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('pwd-current').value;
+      const next = document.getElementById('pwd-new').value;
+      const conf = document.getElementById('pwd-confirm').value;
+
+      if (cur !== state.settings.password) {
+        showToast('رمز فعلی اشتباه است', true);
+        return;
+      }
+      if (next.length < 4) {
+        showToast('رمز جدید باید حداقل ۴ کاراکتر باشد', true);
+        return;
+      }
+      if (next !== conf) {
+        showToast('رمز جدید و تکرار آن مطابقت ندارند', true);
+        return;
+      }
+
+      state.settings.password = next;
+      saveSettingsToStorage();
+      document.getElementById('pwd-current').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pwd-confirm').value = '';
+      showToast('رمز جدید ذخیره شد (برای گیت‌هاب، فایل جدید را دانلود کنید)');
+    }
+
+    function handleSaveBrandSettings(e) {
+      e.preventDefault();
+      state.settings.brandName = document.getElementById('set-brand-name').value.trim() || 'میرزا وب';
+      state.settings.prefix = document.getElementById('set-prefix').value.trim() || 'MirzaWeb';
+      state.settings.telegram = document.getElementById('set-telegram').value.trim();
+      state.settings.customProxy = document.getElementById('set-proxy').value.trim();
+      saveSettingsToStorage();
+      processAdminInput();
+      showToast('تنظیمات برند و پروکسی ذخیره شد');
+    }
+
+    function exportPermanentIndexHtml() {
+      const startMarker = '/*__MIRZA_CONFIG_START__*/';
+      const endMarker = '/*__MIRZA_CONFIG_END__*/';
+      const startIdx = PRISTINE_SOURCE_HTML.indexOf(startMarker);
+      const endIdx = PRISTINE_SOURCE_HTML.indexOf(endMarker);
+
+      if (startIdx === -1 || endIdx === -1) {
+        showToast('خطا در تولید فایل خروجی', true);
+        return;
+      }
+
+      const newBlock = `${startMarker}\n    const DEFAULT_SETTINGS = ${JSON.stringify(state.settings, null, 6).replace(/\n}/g, '\n    }')};\n    ${endMarker}`;
+      const updatedHtml =
+        PRISTINE_SOURCE_HTML.slice(0, startIdx) +
+        newBlock +
+        PRISTINE_SOURCE_HTML.slice(endIdx + endMarker.length);
+
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('فایل index.html جدید آماده آپلود در گیت‌هاب دانلود شد');
+    }
+
+    async function copyAdminBookmarkUrl() {
+      const isLocal = window.location.protocol === 'file:' || window.location.origin === 'null';
+      const base = isLocal ? 'https://USERNAME.github.io/REPO/' : window.location.origin + window.location.pathname;
+      const url = `${base}?panel=${encodeURIComponent(state.settings.password)}`;
+      const ok = await copyText(url);
+      showToast(ok ? 'لینک ورود سریع به پنل کپی شد' : 'خطا در کپی لینک', !ok);
+    }
+
+    /* =========================================================================
+       ناوبری تب‌ها، قفل پنل و تریگر ۵ کلیک مخفی
+    ========================================================================= */
+    function switchAdminTab(tab) {
+      const tabs = ['generator', 'history', 'settings'];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white border border-transparent';
+        }
+      });
+      if (tab === 'history') renderHistory();
+    }
+
+    function showLockedView() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('customer-view').classList.add('hidden');
+      document.getElementById('preview-bar').classList.add('hidden');
+      document.getElementById('locked-view').classList.remove('hidden');
+      document.title = state.settings.brandName || 'میرزا وب';
+    }
+
+    function showAdminPanel() {
+      document.getElementById('locked-view').classList.add('hidden');
+      document.getElementById('customer-view').classList.add('hidden');
+      document.getElementById('preview-bar').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.title = `پنل مدیریت ${state.settings.brandName || 'میرزا وب'}`;
+      renderHistory();
+    }
+
+    function lockAdminPanel() {
+      try {
+        if (window.history && window.history.replaceState && window.location.protocol.startsWith('http')) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+      showLockedView();
+    }
+
+    function handleSecretLogoTap() {
+      state.logoTapCount += 1;
+      clearTimeout(state.logoTapTimer);
+      state.logoTapTimer = setTimeout(() => (state.logoTapCount = 0), 3000);
+      if (state.logoTapCount >= 5) {
+        state.logoTapCount = 0;
+        clearTimeout(state.logoTapTimer);
+        document.getElementById('admin-auth-error').classList.add('hidden');
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-auth-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function submitAdminPassword(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-password-input').value;
+      if (val === state.settings.password) {
+        closeAuthModal();
+        showAdminPanel();
+        showToast('خوش آمدید');
+      } else {
+        document.getElementById('admin-auth-error').classList.remove('hidden');
+      }
+    }
+
+    function clearGenerator() {
+      document.getElementById('sub-url-input').value = '';
+      document.getElementById('raw-input').value = '';
+      document.getElementById('sub-status-box').classList.add('hidden');
+      document.getElementById('generated-link-box').classList.add('hidden');
+      processAdminInput();
+    }
+
+    function loadSampleConfigs() {
+      const mkVmess = (ps, add) => 'vmess://' + encodeBase64UTF8(JSON.stringify({
+        v: '2', ps, add, port: '443', id: 'a1b2c3d4-e5f6-4789-abcd-ef0123456789',
+        aid: '0', net: 'ws', type: 'none', host: add, path: '/ws', tls: 'tls'
+      }));
+      const samples = [
+        'vless://00000000-0000-0000-0000-000000000000@127.0.0.1:443#%E2%9A%A0%EF%B8%8F%20%D8%AD%D8%AC%D9%85%20%D8%A8%D8%A7%D9%82%DB%8C%20%D9%85%D8%A7%D9%86%D8%AF%D9%87%2025GB%20@OldChannel',
+        'vless://11111111-2222-3333-4444-555555555555@de1.provider.net:443?security=tls&type=ws#Germany-DE1-OldSeller',
+        'vless://22222222-3333-4444-5555-666666666666@nl1.provider.net:443?security=reality#%F0%9F%87%B3%F0%9F%87%B1%20OldSeller-NL1',
+        mkVmess('🇩🇪 OldSeller-Frankfurt', 'de2.provider.net'),
+        'trojan://pass123@fi1.provider.net:443?security=tls#Finland-OldSeller',
+        'hy2://pass456@tr1.provider.net:443?sni=tr1.provider.net#Turkey-Istanbul',
+        mkVmess('🇺🇸 OldSeller-USA', 'us1.provider.net'),
+        'ss://YWVzLTI1Ni1nY206cGFzcw==@gb1.provider.net:8388#UK-London',
+        'vless://33333333-4444-5555-6666-777777777777@fr1.provider.net:443?security=tls#France-Paris',
+        'trojan://pass789@se1.provider.net:443?security=tls#Sweden-OldSeller',
+      ];
+      document.getElementById('raw-input').value = samples.join('\n');
+      processAdminInput();
+    }
+
+    /* =========================================================================
+       راه‌اندازی اولیه و مسیریابی
+    ========================================================================= */
+    async function initApp() {
+      loadSettings();
+
+      document.getElementById('secret-logo-btn').addEventListener('click', handleSecretLogoTap);
+      document.getElementById('raw-input').addEventListener('input', processAdminInput);
+      document.getElementById('gen-prefix-input').addEventListener('input', processAdminInput);
+      document.getElementById('toggle-filter-junk').addEventListener('change', processAdminInput);
+
+      const hash = window.location.hash || '';
+      const params = new URLSearchParams(window.location.search);
+
+      // ۱. نمای مشتری (#z= یا #d= یا #u=)
+      if (hash.startsWith('#z=') || hash.startsWith('#d=') || hash.startsWith('#u=')) {
+        try {
+          const jsonStr = await decompressPayload(hash);
+          const parsed = JSON.parse(jsonStr);
+          // پشتیبانی از فرمت جدید (آبجکت) و فرمت قبلی (آرایه)
+          if (parsed && Array.isArray(parsed.c) && parsed.c.length > 0) {
+            renderCustomerPage(parsed);
+            document.getElementById('customer-view').classList.remove('hidden');
+            return;
+          }
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            renderCustomerPage({ b: state.settings.brandName, t: '', n: '', s: state.settings.telegram, c: parsed });
+            document.getElementById('customer-view').classList.remove('hidden');
+            return;
+          }
+        } catch (e) {}
+        showLockedView();
+        return;
+      }
+
+      // ۲. پنل مدیریت (?panel=PASSWORD)
+      if (params.get('panel') === state.settings.password) {
+        showAdminPanel();
+        return;
+      }
+
+      // ۳. پیش‌فرض: صفحه قفل
+      showLockedView();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
